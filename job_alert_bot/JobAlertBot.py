@@ -217,7 +217,11 @@ def run_once():
         elif entries:
             # Saved before sending so /mail works even if a later split message fails.
             MailMapping.save_run(rows_by_number)
-            if Digest.send_digest(entries):
+            cards = [
+                {"row": p["row"], "job_key": p["job_key"], "score": p["score"], "exp_note": p["exp_note"]}
+                for p in pending
+            ]
+            if Digest.send_digest(entries, jobs=cards):
                 for p in pending:
                     r = p["row"]
                     store.mark_seen(p["job_key"], r.get("title", "") or "", r.get("company", "") or "", r.get("site", "") or "", p["fp"])

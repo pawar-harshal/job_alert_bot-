@@ -59,7 +59,7 @@ def test_full_pipeline(monkeypatch):
     monkeypatch.setattr(LlmScorer, "call_llm", fake_llm)
 
     sent = []
-    monkeypatch.setattr(Digest, "send_digest", lambda entries: sent.extend(entries) or True)
+    monkeypatch.setattr(Digest, "send_digest", lambda entries, jobs=None: sent.extend(entries) or True)
 
     JobAlertBot.run_once()
 
@@ -92,7 +92,7 @@ def test_dry_run_sends_nothing_and_writes_report(monkeypatch):
     monkeypatch.setattr(JobAlertBot.CareerPageFinder, "find_career_page_listing", lambda *a, **k: None)
     monkeypatch.setattr(JobAlertBot.HrContact, "domain_from_row", lambda row: "")
     sent = []
-    monkeypatch.setattr(Digest, "send_digest", lambda entries: sent.extend(entries) or True)
+    monkeypatch.setattr(Digest, "send_digest", lambda entries, jobs=None: sent.extend(entries) or True)
     monkeypatch.setattr(MailMapping, "save_run", lambda rows: sent.append("SAVED"))
     JobAlertBot.run_once()
     assert sent == []

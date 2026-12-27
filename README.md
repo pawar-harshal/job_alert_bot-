@@ -109,3 +109,22 @@ Check `job_alert_bot/logs/job_alert_bot.log` to see what happened — logging is
 ---
 
 Built as a personal project by [Harshal Pawar](https://github.com/pawar-harshal).
+
+
+## Telegram buttons, Mail HR and the tracker
+
+Each new match arrives as its own message with buttons:
+
+| Button | What it does |
+|---|---|
+| Apply | Opens the job page |
+| Mail HR | Finds the HR contact, drafts an email and shows it with **Send / Redraft / Cancel**. Send mails it from your Gmail with your resume attached, only after you tap it |
+| Save | Adds the job to the tracker |
+| Skip | Marks the job as not interested |
+
+Commands (the listener `python -m job_alert_bot.telegram.Commands` must be running):
+`/tracker`, `/applied N`, `/interview N`, `/offer N`, `/rejected N`, `/saved N`, `/export` (CSV for Excel / Google Sheets; `/export all` includes untouched jobs), `/mail N`, `/help`.
+
+Only the configured `telegram_chat_id` is obeyed. At most `max_mails_per_day` mails are sent per 24 hours.
+
+To enable sending, set `smtp_user` and `smtp_app_password` (Google Account -> Security -> 2-Step Verification -> App passwords) in `[ENVIRONMENT]`, and put your resume at `job_alert_bot/data/resume.pdf` (it is gitignored). Without these, Mail HR still shows the draft to copy into Gmail.

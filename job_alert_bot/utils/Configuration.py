@@ -178,6 +178,24 @@ try:
         _PACKAGE_ROOT_FOR_MAPPING = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         MAIL_MAPPING_PATH = os.path.join(_PACKAGE_ROOT_FOR_MAPPING, "data", "mail_mapping.json")
 
+    # -----------------------------------------------------------------
+    # Apply flow: Telegram buttons, "Mail HR" sending and the tracker.
+    # All optional -- without SMTP settings the bot still shows drafts to
+    # copy into Gmail, exactly like the old /mail command.
+    # -----------------------------------------------------------------
+    BUTTONS_ENABLED = _bool(GENERAL.get("telegram_buttons_enabled"), True)
+    SENDER_NAME = str(GENERAL.get("sender_name", "") or "Harshal Pawar").strip()
+    MAX_MAILS_PER_DAY = int(GENERAL.get("max_mails_per_day", "15") or 15)
+
+    SMTP_HOST = str(ENVIRONMENT.get("smtp_host", "") or "smtp.gmail.com").strip()
+    SMTP_PORT = int(ENVIRONMENT.get("smtp_port", "") or 465)
+    # Gmail address to send from, and a Google "App Password" for it
+    # (NOT the normal Google password). Both blank = sending disabled.
+    SMTP_USER = os.environ.get("SMTP_USER", ENVIRONMENT.get("smtp_user", "")).strip()
+    SMTP_APP_PASSWORD = os.environ.get("SMTP_APP_PASSWORD", ENVIRONMENT.get("smtp_app_password", "")).replace(" ", "").strip()
+    _resume_raw = os.environ.get("RESUME_PATH", ENVIRONMENT.get("resume_path", "")).strip()
+    RESUME_PATH = _resume_raw or os.path.join(_PACKAGE_ROOT_FOR_DATA, "data", "resume.pdf")
+
     log.info("Configuration loaded successfully from config.ini (with any env-var overrides applied).")
 
 except KeyError as exc:

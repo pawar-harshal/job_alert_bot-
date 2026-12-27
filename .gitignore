@@ -9,3 +9,5 @@ venv/
 *.log
 logs/
 *.db
+
+job_alert_bot/data/resume*.pdf
