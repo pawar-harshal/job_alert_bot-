@@ -18,6 +18,34 @@ Full design: see the project's design document (shared separately).
 - Interactive `/mail <number>` Telegram command (`telegram/Commands.py`) — drafts a tailored outreach email (via LLM, `email_drafting/Draft.py`) for any digest job, with its HR contact, for you to review and send yourself
 - File-only logging (`job_alert_bot/logs/job_alert_bot.log`) — nothing prints to the terminal on a normal run
 
+## Screening pipeline (accuracy)
+
+Each new job goes through, cheapest check first:
+
+1. **Seen before?** by URL *or* by company + title + city (catches the same job on LinkedIn and Indeed, and reposts with a new ID, for `repost_window_days`).
+2. **Location + title** -- whole-word title matching with a built-in seniority list (senior, sr, lead, principal, staff, manager, architect, SDE II/III, intern, trainee, ...) on top of `exclude_title_keywords`.
+3. **Full description** for LinkedIn jobs, fetched only for jobs that survived step 2, capped per run, cached forever, and paused automatically if LinkedIn starts blocking (`sourcing/LinkedInDescription.py`).
+4. **Stack + experience rules** -- whole-word keywords; understands `5-8 years`, `5-8 years` with an en dash, "five years", `yrs`, and ignores "last 3 years".
+5. **LLM scoring** (`scoring/LlmScorer.py`) -- reads the real text against `data/profile.txt` and returns min years, seniority and a 0-100 fit score. Only `match_score >= min_match_score` and `min_years <= max_experience_years` are alerted. Falls back to the rules if no LLM key / the call fails.
+6. **Digest** is sorted best match first, each entry shows the score and a one-line reason. A job whose description could not be fetched is sent with a clear warning, ranked last.
+
+Edit `data/profile.txt` when your experience or target roles change -- the LLM scores against it.
+
+### Dry run (recommended before going live)
+
+```bash
+python -m job_alert_bot.JobAlertBot --dry-run
+```
+
+Decides everything, sends nothing to Telegram, marks nothing as seen, and appends every decision (with the reason) to `job_alert_bot/data/dry_run_report.csv`.
+
+### Tests
+
+```bash
+pip install pytest
+python -m pytest -q tests      # uses data/config.example.ini, no network, no secrets
+```
+
 ## Optional API keys (all work fine left blank — each feature just degrades cleanly)
 
 Set any of these in `config.ini`'s `[ENVIRONMENT]` section when you have them:

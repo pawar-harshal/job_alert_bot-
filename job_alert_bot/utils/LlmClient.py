@@ -35,14 +35,19 @@ class LlmNotConfigured(Exception):
     wait_exponential_max=Configuration.LLM_RETRY_MAX_WAIT_MS,
     retry_on_exception=_is_retryable_llm_error,
 )
-def call_llm(messages: list) -> str:
+def call_llm(messages: list, temperature=None, max_tokens=None) -> str:
     if not Configuration.LLM_API_KEY:
         raise LlmNotConfigured("No LLM_API_KEY configured -- set llm_api_key in config.ini or the LLM_API_KEY env var.")
 
     try:
         client = OpenAI(base_url=Configuration.LLM_BASE_URL, api_key=Configuration.LLM_API_KEY)
         log.debug("Calling LLM model=%s via %s", Configuration.LLM_MODEL, Configuration.LLM_BASE_URL)
-        response = client.chat.completions.create(model=Configuration.LLM_MODEL, messages=messages)
+        kwargs = {"model": Configuration.LLM_MODEL, "messages": messages}
+        if temperature is not None:
+            kwargs["temperature"] = temperature
+        if max_tokens is not None:
+            kwargs["max_tokens"] = max_tokens
+        response = client.chat.completions.create(**kwargs)
         return response.choices[0].message.content
     except RateLimitError as exc:
         log.warning("LLM call rate-limited, will retry if attempts remain: %s", exc)

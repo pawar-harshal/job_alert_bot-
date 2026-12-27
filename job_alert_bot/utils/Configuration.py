@@ -56,6 +56,48 @@ try:
 
     LOGGING_LEVEL = str(GENERAL["logging_level"])
 
+    # -----------------------------------------------------------------
+    # Accuracy settings (all optional -- every one has a safe default, so
+    # an older config.ini without these keys keeps working unchanged).
+    # -----------------------------------------------------------------
+    def _bool(raw, default: bool) -> bool:
+        if raw is None or str(raw).strip() == "":
+            return default
+        return str(raw).strip().lower() in ("true", "1", "yes", "on")
+
+    # Extra title words to drop, ADDED to the built-in seniority list in
+    # filtering/Title.py (so editing config.ini is optional).
+    EXTRA_EXCLUDE_TITLE_KEYWORDS = _csv(GENERAL.get("extra_exclude_title_keywords", ""))
+
+    # LLM scoring (scoring/LlmScorer.py): reads title + description and
+    # returns min years, seniority and a 0-100 match score. Falls back to
+    # the regex filters if no LLM key is configured or the call fails.
+    LLM_SCORING_ENABLED = _bool(GENERAL.get("llm_scoring_enabled"), True)
+    MIN_MATCH_SCORE = int(GENERAL.get("min_match_score", "65") or 65)
+    MAX_DESCRIPTION_CHARS_FOR_LLM = int(GENERAL.get("max_description_chars_for_llm", "6000") or 6000)
+
+    # LinkedIn description fetching (sourcing/LinkedInDescription.py) --
+    # only for jobs that already passed the title + location filters, and
+    # capped per run, so LinkedIn's rate-limiting is not triggered.
+    LINKEDIN_DESC_FETCH_ENABLED = _bool(GENERAL.get("linkedin_desc_fetch_enabled"), True)
+    LINKEDIN_DESC_MAX_PER_RUN = int(GENERAL.get("linkedin_desc_max_per_run", "20") or 20)
+    LINKEDIN_DESC_DELAY_MIN_SECONDS = float(GENERAL.get("linkedin_desc_delay_min_seconds", "4") or 4)
+    LINKEDIN_DESC_DELAY_MAX_SECONDS = float(GENERAL.get("linkedin_desc_delay_max_seconds", "8") or 8)
+    LINKEDIN_BLOCK_COOLDOWN_MINUTES = int(GENERAL.get("linkedin_block_cooldown_minutes", "60") or 60)
+
+    # Same company + title + city seen within this many days counts as a
+    # duplicate/repost, even on a different site or with a new job ID.
+    REPOST_WINDOW_DAYS = int(GENERAL.get("repost_window_days", "21") or 21)
+
+    # Dry run: decide everything, write data/dry_run_report.csv, send
+    # nothing to Telegram and do not mark jobs as seen.
+    DRY_RUN = _bool(GENERAL.get("dry_run"), False)
+
+    # Optional extra search pass for remote jobs across a wider location
+    # (e.g. remote_location = India). Empty = off.
+    REMOTE_LOCATION = str(GENERAL.get("remote_location", "") or "").strip()
+    REMOTE_SEARCH_TERMS = _csv(GENERAL.get("remote_search_terms", ""))
+
     # LLM used for email drafting (and later, career-page matching).
     # Behaviour/retry settings -- same on any machine, so GENERAL.
     LLM_MODEL = str(GENERAL["llm_model"])
@@ -113,6 +155,10 @@ try:
         # Default: job_alert_bot/data/job_alert.db, sibling to config.ini.
         _PACKAGE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         DEDUPE_DB_PATH = os.path.join(_PACKAGE_ROOT, "data", "job_alert.db")
+
+    _PACKAGE_ROOT_FOR_DATA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    PROFILE_PATH = os.path.join(_PACKAGE_ROOT_FOR_DATA, "data", "profile.txt")
+    DRY_RUN_REPORT_PATH = os.path.join(_PACKAGE_ROOT_FOR_DATA, "data", "dry_run_report.csv")
 
     _contact_cache_db_raw = os.environ.get("CONTACT_CACHE_DB_PATH", ENVIRONMENT.get("contact_cache_db_path", "")).strip()
     if _contact_cache_db_raw:

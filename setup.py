@@ -15,6 +15,7 @@ setup(
     include_package_data=True,
     install_requires=[
         "python-jobspy",
+        "beautifulsoup4",
         "requests>=2.31,<3.0",
         "openai>=1.0,<2.0",
         "retrying>=1.3,<2.0",

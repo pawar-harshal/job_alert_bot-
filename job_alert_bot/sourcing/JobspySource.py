@@ -39,7 +39,7 @@ def _is_rate_limit_shaped(exc: Exception) -> bool:
     return any(marker in text for marker in _RATE_LIMIT_MARKERS)
 
 
-def _run_search(term: str, site_names: list, fetch_description: bool):
+def _run_search(term: str, site_names: list, fetch_description: bool, location: str = None, is_remote: bool = False):
     """Runs one scrape_jobs() call for a specific subset of sites, with
     its own fetch_description setting. Yields each result row as a
     plain dict. Never raises -- a failure here is logged and simply
@@ -47,16 +47,19 @@ def _run_search(term: str, site_names: list, fetch_description: bool):
     if not site_names:
         return
 
-    log.info("Searching %s for: %s", ",".join(site_names), term)
+    location = location or Configuration.LOCATION
+    log.info("Searching %s for: %s (%s%s)", ",".join(site_names), term, location, ", remote" if is_remote else "")
+    extra = {"is_remote": True} if is_remote else {}
     try:
         jobs = scrape_jobs(
             site_name=site_names,
             search_term=term,
-            location=Configuration.LOCATION,
+            location=location,
             results_wanted=Configuration.RESULTS_WANTED,
             hours_old=Configuration.HOURS_OLD,
             country_indeed=Configuration.COUNTRY_INDEED,
             fetch_description=fetch_description,
+            **extra,
         )
     except Exception as exc:
         if _is_rate_limit_shaped(exc):
@@ -93,3 +96,22 @@ def search_all_terms():
         if other_sites:
             yield from _run_search(term, other_sites, Configuration.FETCH_FULL_DESCRIPTION)
             time.sleep(Configuration.DELAY_BETWEEN_SEARCHES)
+
+
+    # Optional second pass: remote jobs across a wider location (for
+    # example remote_location = India). Off unless remote_location AND
+    # remote_search_terms are both set in config.ini.
+    if Configuration.REMOTE_LOCATION and Configuration.REMOTE_SEARCH_TERMS:
+        for term in Configuration.REMOTE_SEARCH_TERMS:
+            if linkedin_sites:
+                yield from _run_search(
+                    term, linkedin_sites, Configuration.LINKEDIN_FETCH_FULL_DESCRIPTION,
+                    location=Configuration.REMOTE_LOCATION, is_remote=True,
+                )
+                time.sleep(Configuration.DELAY_BETWEEN_SEARCHES)
+            if other_sites:
+                yield from _run_search(
+                    term, other_sites, Configuration.FETCH_FULL_DESCRIPTION,
+                    location=Configuration.REMOTE_LOCATION, is_remote=True,
+                )
+                time.sleep(Configuration.DELAY_BETWEEN_SEARCHES)

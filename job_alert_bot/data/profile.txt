@@ -1,0 +1,13 @@
+Candidate: Harshal Pawar, Software Developer based in Mumbai, India.
+
+Experience: about 1.3 years full-time (Cerelabs, Sep 2025 - Dec 2026) plus a 5-month web developer internship (2025). Treat total professional experience as roughly 1.5 years. Strongest fit: roles asking for 0-2 years. Roles asking 3+ years are NOT a fit.
+
+Core skills: Python, FastAPI, Django, React.js, Redux, TypeScript, JavaScript, REST APIs, SQLAlchemy, MySQL, PostgreSQL, Redis, Docker, Nginx, RabbitMQ, Git, Linux.
+AI skills: Generative AI, LLM integrations, prompt engineering, RAG, agentic AI systems, vector search (Qdrant).
+System design exposure: concurrency control, Redis Streams and pub/sub, WebSockets, load balancing, horizontally scaled backends.
+Also: Java and Spring Boot (basic), enterprise authentication (OAuth, RBAC), SRS/HLD/LLD documentation.
+
+Looking for: Full Stack Developer, Backend Developer, Python Developer, Software Developer / SDE-1, Generative AI / AI Engineer (application level, not research).
+Location: Mumbai area, or remote within India. Immediate availability.
+
+Not a fit: roles requiring 3+ years; senior, lead, staff, principal or manager roles; internships or trainee roles; pure data science, ML research, data engineering, DevOps, QA, SRE, mobile-only, or .NET / C# / C++ primary stacks.

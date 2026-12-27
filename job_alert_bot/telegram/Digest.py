@@ -66,6 +66,21 @@ def format_job_entry(index: int, row: dict, experience_note: str) -> str:
     if url:
         lines.append(f"🔗 Platform: {url}")
 
+    info = row.get("_screening") or {}
+    detail = []
+    if info.get("match_score") is not None:
+        detail.append(f"⭐ Match {info['match_score']}/100")
+    if info.get("min_years") is not None:
+        detail.append(f"{info['min_years']}+ yrs asked")
+    elif experience_note:
+        detail.append(experience_note)
+    if detail:
+        lines.insert(4, "  ·  ".join(detail))
+    if info.get("reason"):
+        lines.insert(5 if detail else 4, f"💬 {info['reason']}")
+    if info.get("description_unavailable"):
+        lines.append("⚠️ Description unavailable -- check the experience asked before applying")
+
     return "\n".join(lines)
 
 
