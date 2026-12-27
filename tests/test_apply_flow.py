@@ -202,3 +202,15 @@ def test_mailer_validation_and_smtp(monkeypatch, tmp_path):
     assert ok and captured["login"] == ("me@gmail.com", "abcd")
     assert msg["To"] == "hr@acme.com" and msg["Subject"] == "Hello"
     assert [p.get_filename() for p in msg.iter_attachments()] == ["Harshal_Pawar_Resume.pdf"]
+
+
+def test_test_command_sends_a_working_sample_card(env, monkeypatch):
+    sent = []
+    monkeypatch.setattr(Commands.Digest, "send_message", lambda text, reply_markup=None: sent.append((text, reply_markup)) or True)
+    _mail_ready(monkeypatch, email="")
+    Commands._process_update({"message": {"chat": {"id": int(OWNER)}, "text": "/test"}})
+    text, kb = sent[-1]
+    assert "TEST - Python Developer" in text and "m:" in str(kb)
+    job_id = int(str(kb).split("m:")[1].split("'")[0])
+    Commands._process_update({"callback_query": _cb(f"m:{job_id}")})
+    assert "no HR email found" in env["reply"][-1][0]

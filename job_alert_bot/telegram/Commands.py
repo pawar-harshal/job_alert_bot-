@@ -59,7 +59,8 @@ _HELP = (
     "/tracker – your saved / applied jobs\n"
     "/applied N · /interview N · /offer N · /rejected N · /saved N – update job #N\n"
     "/export – tracker as a CSV (Excel / Google Sheets); /export all includes unopened jobs\n"
-    "/mail N – draft an email for job #N\n\n"
+    "/mail N – draft an email for job #N\n"
+    "/test – send a sample job card to try the buttons\n\n"
     "Under each job: Apply, Mail HR, Save, Skip."
 )
 
@@ -255,6 +256,21 @@ def _job_line(job: dict) -> str:
     return f"{icon} #{job['_id']} {_esc(job.get('title'))} @ {_esc(job.get('company'))}"
 
 
+def _send_test_card():
+    """A fake job so the buttons (Save, Skip, Mail HR -> Send) can be tried
+    without waiting for a real match. Mail HR on it asks for an address:
+    reply with your own to test sending safely."""
+    row = {
+        "site": "test", "title": "TEST - Python Developer (sample job)", "company": "Sample Company",
+        "location": "Mumbai, India", "job_url": "https://example.com/jobs/sample",
+        "description": "Sample posting used to test the bot. Python, FastAPI, React, 0-2 years.",
+        "_screening": {"match_score": 99, "reason": "sample card for testing"},
+    }
+    job_id = Tracker.record_sent(row, f"test-{int(time.time())}", 99)
+    text = Digest.format_job_entry(job_id, row, "").replace(f"{job_id}. <b>", f"#{job_id} <b>", 1)
+    Digest.send_message(text, Digest.build_keyboard(job_id, row["job_url"]))
+
+
 def _show_tracker():
     jobs = Tracker.list_jobs(("saved", "applied", "interview", "offer"), limit=60)
     if not jobs:
@@ -304,6 +320,8 @@ def _handle_text(text: str):
         _send_reply(_HELP)
     elif cmd == "/tracker":
         _show_tracker()
+    elif cmd == "/test":
+        _send_test_card()
     elif cmd == "/export":
         _send_export(include_new=len(parts) > 1 and parts[1].lower() == "all")
     elif cmd in _STATUS_COMMANDS:
