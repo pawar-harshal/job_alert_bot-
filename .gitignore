@@ -11,3 +11,4 @@ logs/
 *.db
 
 job_alert_bot/data/resume*.pdf
+job_alert_bot/data/company_boards.json

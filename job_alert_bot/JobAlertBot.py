@@ -41,7 +41,7 @@ from job_alert_bot.dedupe.Store import Store, make_fingerprint, make_job_key
 from job_alert_bot.enrichment import CareerPageFinder, HrContact
 from job_alert_bot.filtering import Stack, cheap_filters, content_filters
 from job_alert_bot.scoring import LlmScorer
-from job_alert_bot.sourcing import JobspySource, ProactiveSearch
+from job_alert_bot.sourcing import CompanyBoards, JobspySource, ProactiveSearch
 from job_alert_bot.sourcing.LinkedInDescription import LinkedInDescriptionFetcher
 from job_alert_bot.telegram import Digest, MailMapping
 from job_alert_bot.utils import Configuration
@@ -198,6 +198,11 @@ def run_once():
 
     try:
         for row in JobspySource.search_all_terms():
+            process(row)
+
+        # Target companies' own career boards (Greenhouse / Lever / Ashby).
+        # Self-throttled; never raises. See sourcing/CompanyBoards.py.
+        for row in CompanyBoards.search_all(cache):
             process(row)
 
         # Self-throttled internally (see ProactiveSearch.py)

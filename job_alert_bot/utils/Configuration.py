@@ -196,6 +196,11 @@ try:
     _resume_raw = os.environ.get("RESUME_PATH", ENVIRONMENT.get("resume_path", "")).strip()
     RESUME_PATH = _resume_raw or os.path.join(_PACKAGE_ROOT_FOR_DATA, "data", "resume.pdf")
 
+    # Direct company career boards (sourcing/CompanyBoards.py).
+    COMPANY_BOARDS_ENABLED = _bool(GENERAL.get("company_boards_enabled"), True)
+    COMPANY_BOARDS_INTERVAL_HOURS = float(GENERAL.get("company_boards_interval_hours", "2") or 2)
+    COMPANY_BOARDS_PATH = os.path.join(_PACKAGE_ROOT_FOR_DATA, "data", "company_boards.json")
+
     log.info("Configuration loaded successfully from config.ini (with any env-var overrides applied).")
 
 except KeyError as exc:

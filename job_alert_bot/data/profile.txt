@@ -8,7 +8,7 @@ System design exposure: concurrency control, Redis Streams and pub/sub, WebSocke
 Also: Java and Spring Boot (basic), enterprise authentication (OAuth, RBAC), SRS/HLD/LLD documentation.
 
 Looking for: Full Stack Developer, Backend Developer, Python Developer, Software Developer / SDE-1, Generative AI / AI Engineer (application level, not research).
-Location: Mumbai area, or remote within India. Immediate availability.
+Location: Mumbai, Navi Mumbai or Thane, or fully remote roles that hire from India (worldwide / anywhere / India). NOT a fit: remote roles restricted to residents of the US, EU, UK or another region, and on-site roles in other cities or countries. Immediate availability.
 
 Not a fit: roles requiring 3+ years; senior, lead, staff, principal or manager roles; internships or trainee roles; pure data science, ML research, data engineering, DevOps, QA, SRE, mobile-only, or .NET / C# / C++ primary stacks.
 

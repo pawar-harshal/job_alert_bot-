@@ -128,3 +128,12 @@ Commands (the listener `python -m job_alert_bot.telegram.Commands` must be runni
 Only the configured `telegram_chat_id` is obeyed. At most `max_mails_per_day` mails are sent per 24 hours.
 
 To enable sending, set `smtp_user` and `smtp_app_password` (Google Account -> Security -> 2-Step Verification -> App passwords) in `[ENVIRONMENT]`, and put your resume at `job_alert_bot/data/resume.pdf` (it is gitignored). Without these, Mail HR still shows the draft to copy into Gmail.
+
+## Target companies (direct career boards)
+
+`job_alert_bot/data/companies.txt` lists companies to watch. Greenhouse, Lever and Ashby publish their jobs as free public feeds with the full description, so these jobs are scored on real text and appear the day they are posted -- no LinkedIn blocking.
+
+    python -m job_alert_bot.sourcing.CompanyBoards discover   # probe the list, save the boards that exist
+    python -m job_alert_bot.sourcing.CompanyBoards list       # show eligible jobs right now
+
+`discover` writes `data/company_boards.json` (gitignored, per machine). After that every normal run reads those boards at most every `company_boards_interval_hours`. Only Mumbai / Navi Mumbai / Thane jobs and remote jobs open to India (or with no country named) are kept; US/EU-only remote jobs are dropped before scoring.

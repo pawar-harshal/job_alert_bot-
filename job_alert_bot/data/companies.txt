@@ -1,0 +1,178 @@
+# Companies the bot should watch directly (one per line). Optional: Name | slug1,slug2 | company-domain.com
+# `python -m job_alert_bot.sourcing.CompanyBoards discover` probes each on Greenhouse / Lever / Ashby
+# and keeps the ones that publish a public board. Names with no public board are simply skipped.
+
+# --- Mumbai / Navi Mumbai / Thane based or with big Mumbai offices ---
+CleverTap
+WebEngage
+Netcore Cloud | netcore,netcorecloud
+Pocket FM | pocketfm
+Kuku FM | kukufm,kukutv
+Nykaa
+Upstox
+Angel One | angelone,angel-one
+Dhan | dhan,moneylicious
+Smallcase
+Pine Labs | pinelabs
+Eruditus
+upGrad
+Haptik
+Gupshup
+Mintoak
+M2P Fintech | m2p,m2pfintech
+Tyke
+Mpokket
+Kreditbee
+Fibe | earlysalary
+PayU
+Kotak Digital
+Jio
+JioStar
+Sprinklr
+Zeta
+Slice
+Navi
+Fi Money | fi,fimoney
+Jupiter
+INDmoney | indmoney
+Kuvera
+Cashfree
+Setu
+Open Money | open,openfinancial
+Perfios
+Lendingkart
+Capillary
+Exotel
+Kaleyra
+Whatfix
+Darwinbox
+Leena AI | leena,leenaai
+Yellow.ai | yellowai,yellow-ai
+Uniphore
+Observe.AI | observeai,observe-ai
+Sarvam AI | sarvam,sarvamai
+Krutrim
+Atlan
+Hasura
+Postman
+BrowserStack | browserstack
+Chargebee
+Freshworks
+Razorpay
+Groww
+CRED
+Juspay
+PhonePe
+Meesho
+Swiggy
+Zomato
+Eternal
+Dream11 | dreamsports,dream11
+Urban Company | urbancompany
+Lenskart
+Licious
+Rapido
+Cars24
+Spinny
+ShareChat | sharechat
+Glance
+InMobi
+Dailyhunt
+MobiKwik | mobikwik
+Scaler
+Unacademy
+Vedantu
+Sprinto
+Rocketlane
+Hevo Data | hevodata,hevo
+Mindtickle
+Zluri
+Kissflow
+Toplyne
+Turing
+Toptal
+Andela
+Crossover
+
+# --- Global, remote-friendly, known to hire from India ---
+GitLab
+Automattic
+Zapier
+Deel
+Remote
+Canonical
+Mozilla
+Elastic
+HashiCorp
+Vercel
+Supabase
+PostHog
+Sentry
+Netlify
+Cloudflare
+Stripe
+Datadog
+MongoDB
+Twilio
+Okta
+Grafana Labs | grafanalabs
+Temporal | temporaltechnologies,temporal
+Airbyte
+dbt Labs | dbtlabs
+Confluent
+Redis
+Neon
+PlanetScale
+Linear
+Notion
+Figma
+Retool
+Webflow
+Miro
+Canva
+Wise
+Coinbase
+Gemini
+Kraken
+Ripple
+Chainlink Labs
+Rippling
+Gusto
+
+# --- AI companies ---
+Anthropic
+OpenAI
+Cohere
+Mistral AI | mistral
+Hugging Face | huggingface
+Scale AI | scaleai
+Perplexity
+Glean
+LangChain
+LlamaIndex
+Pinecone
+Weaviate
+Qdrant
+Replit
+Together AI | togetherai
+Weights & Biases | wandb
+Anysphere
+Cognition
+Sierra
+Decagon
+ElevenLabs
+Runway
+Writer
+Jasper
+Harvey
+Clay
+Vapi
+Retell AI | retellai
+Databricks
+Snowflake
+Modal
+Anyscale
+Fireworks AI | fireworksai
+Groq
+Cerebras
+Lambda
