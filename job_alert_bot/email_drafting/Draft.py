@@ -17,6 +17,8 @@ isn't possible right now (no LLM key configured, or the call failed) --
 callers should treat None as "couldn't draft this one, try again later"
 and never crash on it.
 """
+import re
+
 from job_alert_bot.utils import Configuration
 from job_alert_bot.utils.LlmClient import LlmNotConfigured, call_llm
 from job_alert_bot.utils.Logger import get_logger
@@ -52,6 +54,20 @@ def _build_user_message(job: dict, hr_contact: str) -> str:
     return "\n".join(lines)
 
 
+_PLACEHOLDER = re.compile(r"\[[^\]\n]{2,60}\]")
+_GREETING_PLACEHOLDER = re.compile(r"(?i)\b(?:hi|hello|dear)\s+\[[^\]\n]{2,60}\]\s*,?")
+
+
+def fix_placeholders(body: str) -> str:
+    """Placeholder greetings like 'Hi [Recruiter's Name],' become 'Hi there,'."""
+    return _GREETING_PLACEHOLDER.sub("Hi there,", body)
+
+
+def has_placeholder(*texts: str) -> bool:
+    """True if any text still contains a [bracketed placeholder]."""
+    return any(_PLACEHOLDER.search(t or "") for t in texts)
+
+
 def _parse_response(text: str):
     if not text or "SUBJECT:" not in text or "BODY:" not in text:
         log.warning("LLM response didn't match the expected SUBJECT/BODY format, discarding: %r", text[:200] if text else text)
@@ -60,7 +76,7 @@ def _parse_response(text: str):
     try:
         head, body = text.split("BODY:", 1)
         subject = head.split("SUBJECT:", 1)[1].strip()
-        body = body.strip()
+        body = fix_placeholders(body.strip())
         if not subject or not body:
             log.warning("Parsed an empty subject or body from the LLM response, discarding.")
             return None

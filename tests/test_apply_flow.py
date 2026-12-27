@@ -214,3 +214,17 @@ def test_test_command_sends_a_working_sample_card(env, monkeypatch):
     job_id = int(str(kb).split("m:")[1].split("'")[0])
     Commands._process_update({"callback_query": _cb(f"m:{job_id}")})
     assert "no HR email found" in env["reply"][-1][0]
+
+
+def test_placeholders_are_fixed_or_block_sending(env, monkeypatch):
+    from job_alert_bot.email_drafting import Draft
+    parsed = Draft._parse_response("SUBJECT: Hi\nBODY:\nHi [Recruiter's Name],\n\nI am interested.\nHarshal")
+    assert parsed["body"].startswith("Hi there,") and "[" not in parsed["body"]
+    assert Draft.has_placeholder("Call me on [Your Phone]") and not Draft.has_placeholder("Hello there")
+
+    _mail_ready(monkeypatch)
+    monkeypatch.setattr(Commands.Draft, "draft_email", lambda job, to: {"subject": "S", "body": "Regards, [Your Name]"})
+    job_id = Tracker.record_sent(dict(ROW), "k9")
+    Commands.start_mail_flow(job_id)
+    text, kb = env["reply"][-1]
+    assert "[placeholder]" in text and "ds:" not in str(kb) and "dr:" in str(kb)

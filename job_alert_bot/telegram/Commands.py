@@ -128,6 +128,9 @@ def _show_draft(job_id: int, job: dict, draft_id: int, to_email: str, verified: 
         notes.append(f"To: {_esc(to_email)} ({'verified' if verified else 'unverified guess'})")
     else:
         notes.append("To: <b>no HR email found</b> – reply to this chat with the email address to send to.")
+    if Draft.has_placeholder(subject, body):
+        can_send = False
+        notes.append("⚠️ The draft still has a [placeholder] – tap Redraft.")
     if not Mailer.is_configured():
         can_send = False
         notes.append("⚠️ Sending isn't set up yet – copy this into Gmail.")
