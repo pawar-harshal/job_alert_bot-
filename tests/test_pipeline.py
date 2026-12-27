@@ -24,7 +24,7 @@ ROWS = [
     {"site": "linkedin", "title": "Associate Forward Deployed Engineer (Full-Stack AI)", "company": "VH Consulting", "location": "Mumbai, India", "job_url": "https://www.linkedin.com/jobs/view/3000000003", "description": None},
     # LinkedIn, fetched description says 6 years -> dropped by rules
     {"site": "linkedin", "title": "Backend Engineer", "company": "OldCo", "location": "Mumbai, India", "job_url": "https://www.linkedin.com/jobs/view/3000000004", "description": None},
-    # LinkedIn, fetch blocked -> alerted with the warning, ranked last
+    # LinkedIn, fetch blocked -> judged on title alone, needs the stricter score (72 < 75 -> dropped)
     {"site": "linkedin", "title": "Full Stack Developer", "company": "BlockedCo", "location": "Mumbai, India", "job_url": "https://www.linkedin.com/jobs/view/3000000005", "description": float("nan")},
 ]
 
@@ -65,18 +65,18 @@ def test_full_pipeline(monkeypatch):
 
     text = "\n".join(sent)
     titles_in_order = [e.split("\n")[0] for e in sent]
-    assert len(sent) == 3, titles_in_order
-    # best score first (Acme 90), then VH 72, then the unverified one last
+    assert len(sent) == 2, titles_in_order
+    # best score first (Acme 90), then VH 72; title-only BlockedCo (72) misses the 75 bar
     assert "Python Developer" in titles_in_order[0] and "Acme" in sent[0]
     assert "VH Consulting" in sent[1]
-    assert "BlockedCo" in sent[2] and "Description unavailable" in sent[2]
+    assert "BlockedCo" not in text
     assert "Senior" not in text and "PuneCo" not in text and "OldCo" not in text
     assert "Match 90/100" in sent[0]
 
     # a second run with the same input must send nothing (all seen / deduped)
     sent.clear()
     JobAlertBot.run_once()
-    assert sent == [] or all("BlockedCo" in e for e in sent) is False
+    assert sent == []
     assert not any("Acme" in e or "VH Consulting" in e for e in sent)
 
 

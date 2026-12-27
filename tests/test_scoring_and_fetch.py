@@ -1,6 +1,7 @@
 import os
 import tempfile
 
+from job_alert_bot.utils import Configuration
 from job_alert_bot.dedupe.Cache import Cache
 from job_alert_bot.scoring import LlmScorer
 from job_alert_bot.sourcing import LinkedInDescription as LD
@@ -109,3 +110,22 @@ def test_fetcher_respects_per_run_cap(monkeypatch):
     f = LD.LinkedInDescriptionFetcher(cache)
     got = [f.get(f"k{i}", f"https://www.linkedin.com/jobs/view/20000000{i:02d}") for i in range(4)]
     assert got[0] and got[1] and got[2] is None and got[3] is None
+
+
+def test_title_only_needs_higher_score_and_is_not_cached(monkeypatch, tmp_path):
+    from job_alert_bot.dedupe.Cache import Cache
+    monkeypatch.setattr(Configuration, "MIN_MATCH_SCORE", 70)
+    monkeypatch.setattr(Configuration, "MIN_MATCH_SCORE_NO_DESC", 75)
+    v = {"min_years": 1, "seniority": "junior", "match_score": 72, "reason": "ok"}
+    assert LlmScorer.decide(v)[0] is True
+    assert LlmScorer.decide(v, no_description=True)[0] is False
+    assert LlmScorer.decide({**v, "match_score": 80}, no_description=True)[0] is True
+
+    monkeypatch.setattr(Configuration, "LLM_API_KEY", "x")
+    monkeypatch.setattr(Configuration, "LLM_SCORING_ENABLED", True)
+    monkeypatch.setattr(LlmScorer, "call_llm", lambda *a, **k: '{"min_years": 1, "seniority": "junior", "match_score": 80, "reason": "r"}')
+    cache = Cache(str(tmp_path / "c.db"))
+    LlmScorer.score_job({"title": "Python Developer", "company": "X", "description": ""}, "k1", cache)
+    assert cache.get_verdict("k1") is None            # title-only guess is not stored
+    LlmScorer.score_job({"title": "Python Developer", "company": "X", "description": "Python FastAPI role " * 20}, "k2", cache)
+    assert cache.get_verdict("k2") is not None

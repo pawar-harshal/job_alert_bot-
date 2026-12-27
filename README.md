@@ -26,7 +26,7 @@ Each new job goes through, cheapest check first:
 2. **Location + title** -- whole-word title matching with a built-in seniority list (senior, sr, lead, principal, staff, manager, architect, SDE II/III, intern, trainee, ...) on top of `exclude_title_keywords`.
 3. **Full description** for LinkedIn jobs, fetched only for jobs that survived step 2, capped per run, cached forever, and paused automatically if LinkedIn starts blocking (`sourcing/LinkedInDescription.py`).
 4. **Stack + experience rules** -- whole-word keywords; understands `5-8 years`, `5-8 years` with an en dash, "five years", `yrs`, and ignores "last 3 years".
-5. **LLM scoring** (`scoring/LlmScorer.py`) -- reads the real text against `data/profile.txt` and returns min years, seniority and a 0-100 fit score. Only `match_score >= min_match_score` and `min_years <= max_experience_years` are alerted. Falls back to the rules if no LLM key / the call fails.
+5. **LLM scoring** (`scoring/LlmScorer.py`) -- reads the real text against `data/profile.txt` and returns min years, seniority and a 0-100 fit score. Only `match_score >= min_match_score` and `min_years <= max_experience_years` are alerted. Jobs with no description are scored on the title alone and must reach `min_match_score_no_description` (default 75). Falls back to the rules if no LLM key / the call fails.
 6. **Digest** is sorted best match first, each entry shows the score and a one-line reason. A job whose description could not be fetched is sent with a clear warning, ranked last.
 
 Edit `data/profile.txt` when your experience or target roles change -- the LLM scores against it.

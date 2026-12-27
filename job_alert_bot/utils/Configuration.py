@@ -73,7 +73,9 @@ try:
     # returns min years, seniority and a 0-100 match score. Falls back to
     # the regex filters if no LLM key is configured or the call fails.
     LLM_SCORING_ENABLED = _bool(GENERAL.get("llm_scoring_enabled"), True)
-    MIN_MATCH_SCORE = int(GENERAL.get("min_match_score", "65") or 65)
+    MIN_MATCH_SCORE = int(GENERAL.get("min_match_score", "70") or 70)
+    # Stricter bar when the job had no description and was judged on its title alone.
+    MIN_MATCH_SCORE_NO_DESC = int(GENERAL.get("min_match_score_no_description", "75") or 75)
     MAX_DESCRIPTION_CHARS_FOR_LLM = int(GENERAL.get("max_description_chars_for_llm", "6000") or 6000)
 
     # LinkedIn description fetching (sourcing/LinkedInDescription.py) --

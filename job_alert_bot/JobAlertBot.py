@@ -101,10 +101,16 @@ def run_once():
     report = _Report(dry_run)
 
     counters = {"found": 0, "filtered": 0, "errors": 0, "llm_rejected": 0, "desc_unavailable": 0}
+    by_site = {}  # site -> {"found", "seen", "dropped", "alert"}
+
+    def site_count(row, key):
+        site = (row.get("site") or "unknown").lower()
+        by_site.setdefault(site, {"found": 0, "seen": 0, "dropped": 0, "alert": 0})[key] += 1
     pending = []  # dicts: row, job_key, fingerprint, score, exp_note
 
     def drop(row, job_key, fp, stage, reason, score=None, min_years=None):
         counters["filtered"] += 1
+        site_count(row, "dropped")
         log.info("Filtered out [%s]: %s @ %s -- %s", stage, row.get("title"), row.get("company"), reason)
         report.add(row, "dropped", stage, reason, score, min_years)
         if dry_run:
@@ -116,6 +122,7 @@ def run_once():
     def process(row: dict):
         counters["found"] += 1
         row = _clean_row(row)
+        site_count(row, "found")
         title, company = row.get("title"), row.get("company")
 
         try:
@@ -124,6 +131,7 @@ def run_once():
 
             # 1. already seen (same URL, or same company+title+city anywhere)
             if not store.is_new(job_key, fp):
+                site_count(row, "seen")
                 return
 
             # 2. cheap filters: location + title
@@ -148,17 +156,16 @@ def run_once():
                 drop(row, job_key, fp, "rules", reason)
                 return
 
-            # 5. LLM scoring -- only when there is real text to read
-            verdict = None
-            if not description_unavailable:
-                verdict = LlmScorer.score_job(row, job_key, cache)
-                if verdict is not None:
-                    alert, why = LlmScorer.decide(verdict)
-                    if not alert:
-                        counters["llm_rejected"] += 1
-                        drop(row, job_key, fp, "llm", why, verdict["match_score"], verdict["min_years"])
-                        return
-                    reason = why
+            # 5. LLM scoring. Without a description the model judges from the
+            #    title/company only, so it must clear a stricter bar.
+            verdict = LlmScorer.score_job(row, job_key, cache)
+            if verdict is not None:
+                alert, why = LlmScorer.decide(verdict, no_description=description_unavailable)
+                if not alert:
+                    counters["llm_rejected"] += 1
+                    drop(row, job_key, fp, "llm", why, verdict["match_score"], verdict["min_years"])
+                    return
+                reason = why
 
             store.mark_pending(job_key, fp)
 
@@ -181,6 +188,7 @@ def run_once():
                 "row": row, "job_key": job_key, "fp": fp, "exp_note": exp_note,
                 "score": verdict["match_score"] if verdict else -1,
             })
+            site_count(row, "alert")
             report.add(row, "ALERT", "final", reason, row["_screening"]["match_score"], row["_screening"]["min_years"])
             log.info("Matched: %s @ %s -- %s", title, company, reason)
 
@@ -231,6 +239,11 @@ def run_once():
         counters["found"], counters["filtered"], counters["llm_rejected"], counters["desc_unavailable"],
         counters["errors"], len(pending),
     )
+    for site, c in sorted(by_site.items()):
+        log.info(
+            "By site -- %s: found %d, already seen %d, filtered out %d, alerts %d.",
+            site, c["found"], c["seen"], c["dropped"], c["alert"],
+        )
 
 
 if __name__ == "__main__":

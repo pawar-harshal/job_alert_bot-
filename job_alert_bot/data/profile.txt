@@ -11,3 +11,5 @@ Looking for: Full Stack Developer, Backend Developer, Python Developer, Software
 Location: Mumbai area, or remote within India. Immediate availability.
 
 Not a fit: roles requiring 3+ years; senior, lead, staff, principal or manager roles; internships or trainee roles; pure data science, ML research, data engineering, DevOps, QA, SRE, mobile-only, or .NET / C# / C++ primary stacks.
+
+Scoring guidance: the strongest matches are Python / FastAPI / React / Generative AI application roles asking 0-2 years. Score 85+ only when the stack AND the experience level fit. If the primary stack is something else (core Java, PHP, .NET, SAP, Salesforce, Mulesoft, Liferay and similar) score below 60 even if the seniority fits. Contract, freelance or hourly-rate postings and roles unrelated to software development score below 50.

@@ -125,9 +125,14 @@ def score_job(row: dict, job_key: str, cache: Cache):
     if not Configuration.LLM_SCORING_ENABLED or not Configuration.LLM_API_KEY:
         return None
 
-    cached = cache.get_verdict(job_key)
-    if cached:
-        return cached
+    has_description = bool((row.get("description") or "").strip())
+
+    # A title-only verdict is a guess: never reuse or store it, so the job
+    # gets a proper read if its description turns up later.
+    if has_description:
+        cached = cache.get_verdict(job_key)
+        if cached:
+            return cached
 
     if _PROFILE is None:
         _PROFILE = _load_profile()
@@ -162,16 +167,19 @@ def score_job(row: dict, job_key: str, cache: Cache):
         log.warning("LLM returned an unparsable verdict for '%s' @ '%s': %.200s", row.get("title"), row.get("company"), reply)
         return None
 
-    cache.put_verdict(job_key, verdict)
+    if has_description:
+        cache.put_verdict(job_key, verdict)
     return verdict
 
 
-def decide(verdict: dict):
-    """Applies the thresholds to a verdict. Returns (alert: bool, why: str)."""
+def decide(verdict: dict, no_description: bool = False):
+    """Applies the thresholds to a verdict. Returns (alert: bool, why: str).
+    With no description the model only saw the title, so a higher score is required."""
+    min_score = Configuration.MIN_MATCH_SCORE_NO_DESC if no_description else Configuration.MIN_MATCH_SCORE
     if verdict["seniority"] in ("senior", "lead"):
         return False, f"LLM: {verdict['seniority']} role -- {verdict['reason']}"
     if verdict["min_years"] is not None and verdict["min_years"] > Configuration.MAX_EXPERIENCE_YEARS:
         return False, f"LLM: needs {verdict['min_years']}+ yrs -- {verdict['reason']}"
-    if verdict["match_score"] < Configuration.MIN_MATCH_SCORE:
-        return False, f"LLM: match {verdict['match_score']} < {Configuration.MIN_MATCH_SCORE} -- {verdict['reason']}"
+    if verdict["match_score"] < min_score:
+        return False, f"LLM: match {verdict['match_score']} < {min_score} -- {verdict['reason']}"
     return True, f"LLM: match {verdict['match_score']} -- {verdict['reason']}"
